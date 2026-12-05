@@ -30,7 +30,7 @@
     "accuracy",
     "ai chess coach"
   ],
-  "homepage": "https://chess-analyzer.vercel.app",
+  "homepage": "https://mychess-analyzer.vercel.app",
   "repository": {
     "type": "git",
     "url": "https://github.com/dhachanamoorthy/chess-analyzer.git"
