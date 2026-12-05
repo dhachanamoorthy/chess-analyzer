@@ -24,6 +24,7 @@ There is **no bundler, no framework and no runtime npm dependencies**. The brows
 | `js/engine.js` | `Engine` class: Stockfish worker, UCI protocol, request queue | worker only |
 | `js/chesscom.js` | `parseGameLink` (browser and server); `fetchGamePgn` / `lookupGameInfo` (server; chess.com calls, `fetch` injectable) | no |
 | `api/game.js` | Vercel function `GET /api/game?url=…` → `{ pgn, url, white, black }` or `{ error }` (400/404/409/502) | n/a |
+| `js/install.js` | "Add to home screen" bar: `installMode()` (pure rule: when to offer) and `setupInstall()` (`beforeinstallprompt`, iOS hint, 21-day "Not now" snooze). Never shown in the Claude artifact or in the installed app | yes |
 | `manifest.webmanifest`, `icons/` | PWA manifest with `share_target` (Android share sheet → `/?text=…&url=…`) | n/a |
 | `js/sample-game.js` | The demo PGN (Morphy's Opera Game, 1858) | no |
 | `engine/` | Vendored Stockfish 17.1 lite single-threaded build (`stockfish.js` + `stockfish.wasm`). **Do not edit.** | |

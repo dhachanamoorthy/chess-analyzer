@@ -16,8 +16,27 @@ try {
   page.on('pageerror', e => errors.push(e.message));
 
   await page.goto(`http://localhost:${PORT}/`);
+  // Pretend to be a browser that can install the app (Chrome fires this event when the site is installable).
+  await page.evaluate(() => {
+    const e = new Event('beforeinstallprompt', { cancelable: true });
+    e.prompt = () => { window.__prompted = true; };
+    e.userChoice = Promise.resolve({ outcome: 'accepted' });
+    dispatchEvent(e);
+  });
+  assert.equal(await page.isVisible('#installBar'), false, 'no install bar before a review');
   await page.click('#sampleBtn');
   await page.waitForSelector('#tab-review .acc', { timeout: 180_000 });
+
+  // Install bar appears once the first review is done; "Not now" hides it and remembers that.
+  await page.waitForSelector('#installBar:not([hidden])', { timeout: 5_000 });
+  assert.match(await page.textContent('#installText'), /Install Game Review/);
+  await page.click('#installLater');
+  assert.equal(await page.isVisible('#installBar'), false);
+  assert.ok(+(await page.evaluate(() => localStorage.getItem('cr-install-snooze'))) > Date.now(), 'snoozed');
+  // The header button still lets you install later, and opens the browser's install dialog.
+  await page.click('#installBtn');
+  assert.equal(await page.evaluate(() => window.__prompted), true, 'native install dialog requested');
+  assert.equal(await page.isVisible('#installBtn'), false);
 
   const acc = await page.$$eval('#tab-review .at b', bs => bs.map(b => +b.textContent));
   assert.equal(acc.length, 2);

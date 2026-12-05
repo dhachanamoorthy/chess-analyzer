@@ -17,7 +17,7 @@ Free, private game review for your chess.com games. **Stockfish** finds the mist
 3. Set **You played** in the Review tab. Your username is remembered, so next time your side is picked automatically.
 4. Step through with ← → (on a phone: swipe the board, or use the controls pinned to the bottom of the screen), or click **Start Review** to jump between the key moments.
 
-**Share straight from the chess.com app (Android):** open the Vercel site in Chrome and choose **Install app** / **Add to Home screen**. "Game Review" then appears in the share sheet: Share → Game Review. iOS doesn't let web apps receive shares, so on iPhone copy the link and paste it.
+**Install it as an app:** after your first review, the site offers to install itself. On Android and desktop Chrome or Edge, tap **Install** in the bar (or the header) to open the browser's install dialog. On iPhone it shows how to use Share → Add to Home Screen. **Share straight from the chess.com app (Android):** once installed, "Game Review" appears in the share sheet: Share → Game Review. iOS doesn't let web apps receive shares, so on iPhone copy the link and paste it.
 
 You can also open a game directly: `https://<your-app>.vercel.app/?url=https://www.chess.com/game/live/123456789`.
 

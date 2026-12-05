@@ -29,6 +29,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 .prog{position:absolute;left:0;right:0;bottom:-3px;height:3px;background:transparent}
 .prog i{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
 .ptxt{font-size:13px;color:var(--muted);font-weight:700;white-space:nowrap}
+/* "Add to home screen" bar under the header (in the page flow, so it never covers controls) */
+.installbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:10px max(2vw,14px);background:color-mix(in srgb,var(--green) 16%,var(--panel));border-bottom:1px solid var(--line);animation:drop .3s ease-out}
+.installbar img{border-radius:9px;flex:none}
+.installbar p{margin:0;flex:1 1 220px;font-size:15px;font-weight:600}
+.installbar .ib{display:flex;gap:8px;margin-left:auto}
+.installbar .btn{min-height:40px;padding:8px 14px;white-space:nowrap}
+/* while the bar is up: no second Install button, and the board shrinks so it still fits the screen */
+body:has(#installBar:not([hidden])) #installBtn{display:none!important}
+@media(min-width:901px){body:has(#installBar:not([hidden])) .stage{--bs:max(300px,min(calc(100vh - 262px),calc(100vw - 500px),760px))}}
+.top .btn,.brand{white-space:nowrap}
+@media(max-width:600px){.installbar p{flex-basis:calc(100% - 64px)}.top{gap:8px}.top .btn{padding:8px 12px;font-size:15px}.brand{font-size:17px}}
+.installbar .btn.go{font-size:15px}
+@keyframes drop{from{transform:translateY(-8px);opacity:0}}
 /* import */
 .imp{display:grid;place-items:center;padding:clamp(20px,5vw,64px) 16px}
 .card{background:var(--panel);border-radius:12px;padding:clamp(20px,3vw,32px);width:min(640px,100%);box-shadow:0 10px 30px #0003}
