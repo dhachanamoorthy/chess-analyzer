@@ -72,7 +72,7 @@ async function submit(text){
   const q = new URLSearchParams(location.search), shared = [q.get('url'), q.get('text'), q.get('title')].find(v => v && parseGameLink(v));
   if (shared) { history.replaceState(null, '', location.pathname); $('#pgn').value = shared; submit(shared); }
 }
-$('#newBtn').addEventListener('click', () => { runId++; $('#reviewView').hidden = true; $('#importView').hidden = false; $('#newBtn').hidden = true; setProg(0, ''); });
+$('#newBtn').addEventListener('click', () => { runId++; document.body.classList.remove('reviewing'); $('#reviewView').hidden = true; $('#importView').hidden = false; $('#newBtn').hidden = true; setProg(0, ''); });
 
 async function start(text){
   let g; try { g = parsePgn(text); } catch (e) { showErr(e.message); return; }
@@ -80,6 +80,7 @@ async function start(text){
   const id = ++runId;
   Object.assign(S, g, { cur: 0, flip: S.side === 'b', ev: [], lines: [], cls: [], acc: [], done: false, coach: null, coachState: 'idle', review: null, aCache: {} });
   $('#importView').hidden = true; $('#reviewView').hidden = false; $('#newBtn').hidden = false;
+  document.body.classList.add('reviewing'); scrollTo(0, 0);
   buildSquares(); render(false); renderReviewTab();
   setProg(0.02, 'Loading engine…');
   try { if (!eng) { eng = new Engine(); await eng.init(); } }
@@ -384,6 +385,18 @@ $('.tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); 
   for (const t of ['review','moves','analysis']) $('#tab-' + t).hidden = t !== S.tab;
   render(false); });
 $('#mlist').addEventListener('click', e => { const b = e.target.closest('.mv'); if (b) go(+b.dataset.p, +b.dataset.p === S.cur + 1); });
+// Swipe on the board (touch only): left = next move, right = previous move.
+{
+  let sx = 0, sy = 0, st = 0;
+  const board = $('#board');
+  board.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') { sx = e.clientX; sy = e.clientY; st = 1; } });
+  board.addEventListener('pointerup', e => {
+    if (!st || e.pointerType !== 'touch') return; st = 0;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) dx < 0 ? go(S.cur + 1, true) : go(S.cur - 1);
+  });
+  board.addEventListener('pointercancel', () => { st = 0; });
+}
 addEventListener('keydown', e => {
   if ($('#reviewView').hidden || /TEXTAREA|INPUT/.test(document.activeElement?.tagName)) return;
   const m = { ArrowLeft: () => go(S.cur - 1), ArrowRight: () => go(S.cur + 1, true), Home: () => go(0), End: () => go(S.moves.length) }[e.key];

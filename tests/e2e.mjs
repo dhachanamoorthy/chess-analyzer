@@ -44,8 +44,28 @@ try {
   assert.match(await page.textContent('#ctrls'), /Next moment|Finish review/);
   if (shots) await page.screenshot({ path: `${shots}/desktop.png` });
 
+  // Phone layout: controls pinned to the bottom of the screen, coach right under the board, swipe to navigate.
+  await page.click('#ctrls .btn:last-child'); // leave review mode
   await page.setViewportSize({ width: 390, height: 844 });
-  if (shots) await page.screenshot({ path: `${shots}/mobile.png`, fullPage: true });
+  await page.evaluate(() => scrollTo(0, 0));
+  const box = sel => page.locator(sel).boundingBox();
+  const ctrls = await box('#ctrls'), coach = await box('.coach'), board = await box('#board');
+  assert.ok(ctrls.y + ctrls.height <= 844 && ctrls.y > 700, `controls pinned to the bottom (y=${ctrls.y})`);
+  assert.ok(coach.y < ctrls.y, 'coach bubble visible above the controls without scrolling');
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  assert.equal((await box('#ctrls')).y, ctrls.y, 'controls stay put while scrolling');
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.click('#ctrls .btn >> text=⏮');
+  const swipe = (dx) => page.evaluate(([dx, b]) => {
+    const el = document.querySelector('#board'), x = b.x + b.width / 2, y = b.y + b.height / 2;
+    el.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', clientX: x, clientY: y, bubbles: true }));
+    el.dispatchEvent(new PointerEvent('pointerup', { pointerType: 'touch', clientX: x + dx, clientY: y + 5, bubbles: true }));
+  }, [dx, board]);
+  await swipe(-120); await swipe(-120);
+  assert.match(await page.textContent('#bub'), /^.?e5 is/, 'two swipes left = 1. e4 e5');
+  await swipe(120);
+  assert.match(await page.textContent('#bub'), /e4 is/, 'swipe right = back one move');
+  if (shots) await page.screenshot({ path: `${shots}/mobile.png` });
 
   // Shared link (Android share sheet → /?text=…): the API is mocked so the test doesn't depend on chess.com.
   const shared = await browser.newPage();
