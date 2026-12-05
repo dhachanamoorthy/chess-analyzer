@@ -1,7 +1,7 @@
 {
   "name": "chess-game-review",
   "version": "0.1.0",
-  "description": "Free chess game review in the browser: Stockfish finds the mistakes, Claude explains them. Paste a chess.com PGN.",
+  "description": "Free chess game review in the browser: paste a chess.com link or PGN, Stockfish finds every blunder and brilliant move, an AI coach explains them.",
   "private": true,
   "type": "module",
   "license": "GPL-3.0-or-later",
@@ -10,10 +10,29 @@
   },
   "scripts": {
     "dev": "node scripts/serve.mjs 3000",
+    "build": "node scripts/seo.mjs",
+    "seo": "node scripts/seo.mjs",
+    "og": "node scripts/og-image.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:e2e": "node tests/e2e.mjs"
   },
   "devDependencies": {
     "playwright": "1.52.0"
+  },
+  "keywords": [
+    "chess",
+    "chess game review",
+    "chess analysis",
+    "stockfish",
+    "chess.com",
+    "pgn",
+    "blunder",
+    "accuracy",
+    "ai chess coach"
+  ],
+  "homepage": "https://chess-analyzer.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dhachanamoorthy/chess-analyzer.git"
   }
 }

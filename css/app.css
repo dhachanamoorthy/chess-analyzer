@@ -46,6 +46,21 @@ textarea:focus{outline:none;border-color:var(--green)}
 .hint{font-size:14px;color:var(--muted)}
 .hint b{color:var(--ink)}
 .filelbl{text-decoration:underline;cursor:pointer;color:var(--ink);font-weight:700}
+/* crawlable guide + FAQ below the import card (also what search and AI crawlers read) */
+.about{width:min(760px,100%);margin-top:clamp(28px,5vw,56px);font-size:16px}
+.about section{margin:0 0 34px}
+.about h2{font-size:clamp(22px,3vw,28px);line-height:1.15;font-weight:900;margin:0 0 10px;text-wrap:balance}
+.about p,.about li{color:var(--ink);opacity:.9}
+.about ul,.about ol{padding-left:22px}.about li{margin:6px 0}
+.about code{font-size:14px;background:var(--panel);padding:1px 5px;border-radius:4px}
+.defs{width:100%;border-collapse:collapse;font-size:15px;background:var(--panel);border-radius:8px;overflow:hidden}
+.defs th,.defs td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.defs th{font-size:13px;color:var(--muted)}
+.defs td:first-child{font-weight:800;white-space:nowrap}
+.faq{background:var(--panel);border-radius:8px;margin:8px 0;padding:0 16px}
+.faq summary{cursor:pointer;font-weight:800;padding:14px 0;min-height:44px;list-style-position:outside}
+.faq[open] summary{border-bottom:1px solid var(--line)}
+.faq div{padding:4px 0 2px}
 /* review stage */
 .stage{--bs:max(300px,min(calc(100vh - 200px),calc(100vw - 500px),760px));display:grid;grid-template-columns:26px var(--bs) minmax(320px,400px);gap:12px;justify-content:center;padding:14px max(1vw,10px)}
 .evalbar{position:relative;background:#403d39;border-radius:4px;overflow:hidden;height:var(--bs);margin-top:40px}
