@@ -6,6 +6,7 @@ import { SAMPLE } from './sample-game.js';
 import { ORDER, BAD, KEY, VAL, win, evLabel, parsePgn, terminalEval, backfill, classify, classifyAll, sideAccuracy, pvSan, opening } from './analysis.js';
 import { buildPrompt, normalizeCoach, extractJson } from './coach.js';
 import { parseGameLink } from './chesscom.js';
+import { setupInstall } from './install.js';
 {
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -28,6 +29,7 @@ const badge = (k, extra='') => `<span class="bdg ${k} ${extra}" style="backgroun
 const S = { side: store.get('cr-side') || 'w', depth: +(store.get('cr-depth') || 13), cur: 0, flip: false, tab: 'review',
   moves: [], fens: [], ev: [], lines: [], cls: [], acc: [], clk: [], headers: {}, done: false, coach: null, coachState: 'idle', review: null, aCache: {} };
 let eng = null, sample = null, runId = 0;
+const installer = setupInstall(store);
 
 /* ---------- import view ---------- */
 const seg = (id, key, cb) => { const box = $(id); const sync = () => box.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v == S[key]));
@@ -97,6 +99,7 @@ async function start(text){
   }
   backfill(S); classifyAll(S);
   S.done = true; setProg(0, '');
+  setTimeout(() => installer.offer(), 1500); // after the first finished review, people know what they'd be installing
   render(false); renderReviewTab();
 }
 function setProg(f, t){ $('#pbar').style.width = (f * 100) + '%'; $('#ptxt').textContent = t; }
