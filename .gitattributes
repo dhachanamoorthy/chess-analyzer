@@ -1,0 +1,3 @@
+*.wasm binary
+engine/** linguist-vendored
+lib/** linguist-vendored

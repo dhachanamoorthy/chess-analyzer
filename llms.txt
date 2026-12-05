@@ -1,0 +1,15 @@
+# Chess Game Review
+
+> A free, static web app that reviews a chess game. Paste or share a chess.com game link, or paste a PGN. Stockfish 17.1 runs in the browser as WebAssembly and grades every move from brilliant to blunder, with accuracy and an eval graph. When the app is opened as a Claude artifact, Claude writes a coach's review. No account; a single serverless function turns game links into PGNs.
+
+## Docs
+- [README](README.md): what it does, how to use, run, test and deploy it
+- [AGENTS.md](AGENTS.md): code map, data model, commands and rules for AI coding agents
+
+## Code
+- [js/analysis.js](js/analysis.js): PGN parsing, win-chance maths, move classification (pure, testable)
+- [js/coach.js](js/coach.js): Claude prompt and reply validation
+- [js/engine.js](js/engine.js): Stockfish Web Worker wrapper (UCI)
+- [js/chesscom.js](js/chesscom.js): chess.com link parsing and link → PGN lookup
+- [api/game.js](api/game.js): Vercel function GET /api/game?url=<chess.com link> → { pgn, white, black }
+- [js/app.js](js/app.js): UI

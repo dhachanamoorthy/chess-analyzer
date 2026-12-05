@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess Game Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#262421">
+<meta name="description" content="Free chess game review: paste a chess.com game link or PGN. Stockfish grades every move, Claude explains the key moments.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="lib/pieces.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 4 4" aria-hidden="true"><rect width="4" height="4" fill="#eceed1"/><path d="M0 0h1v1H0zM2 0h1v1H2zM1 1h1v1H1zM3 1h1v1H3zM0 2h1v1H0zM2 2h1v1H2zM1 3h1v1H1zM3 3h1v1H3z" fill="#7a9a58"/></svg>Game Review <small>engine + Claude coach for chess.com games</small></div>
+  <span class="sp"></span>
+  <span class="ptxt" id="ptxt"></span>
+  <button class="btn" id="installBtn" hidden>Install app</button>
+  <button class="btn" id="newBtn" hidden>New game</button>
+  <div class="prog"><i id="pbar"></i></div>
+</header>
+
+<main id="importView" class="imp">
+  <div class="card" id="dropCard">
+    <h1>Review your chess.com game with a coach</h1>
+    <p>Stockfish checks every move in your browser, then Claude explains the turning points, all on your own Claude plan.</p>
+    <textarea id="pgn" spellcheck="false" placeholder="Paste a chess.com game link or a PGN…&#10;&#10;https://www.chess.com/game/live/123456789"></textarea>
+    <div class="hint">In the chess.com app tap <b>Share</b> and copy the link, or on the web use <b>Share → PGN → Copy</b>. You can also drop a .pgn file here, or <label class="filelbl" for="file">choose a file</label>.<input type="file" id="file" accept=".pgn,.txt,text/plain" hidden></div>
+    <div class="row">
+      <span class="lbl">I played</span>
+      <div class="seg" id="sideSeg"><button data-v="w" class="on">White</button><button data-v="b">Black</button></div>
+      <span class="lbl">Depth</span>
+      <div class="seg" id="depthSeg"><button data-v="10">Fast</button><button data-v="13" class="on">Standard</button><button data-v="16">Deep</button></div>
+    </div>
+    <div class="err" id="err" role="alert"></div>
+    <button class="btn go big" id="goBtn">Analyze game</button>
+    <div class="row" style="justify-content:center;margin-bottom:0"><button class="btn" id="sampleBtn">Try a sample game</button></div>
+  </div>
+</main>
+
+<main id="reviewView" class="stage" hidden>
+  <div class="evalbar" id="evalbar"><i id="evalFill"></i><span id="evalTxt"></span></div>
+  <div class="boardcol">
+    <div class="pl" id="plTop"></div>
+    <div class="board" id="board"><div class="sqs" id="sqs"></div><div class="pcs" id="pcs"></div><svg id="arrows" viewBox="0 0 8 8"></svg></div>
+    <div class="pl" id="plBot"></div>
+  </div>
+  <aside class="panel">
+    <nav class="tabs" role="tablist"><button class="tab on" data-t="review">Review</button><button class="tab" data-t="moves">Moves</button><button class="tab" data-t="analysis">Analysis</button></nav>
+    <div class="coach"><div class="cav"><div class="pc wP"></div></div><div class="bub" id="bub"></div></div>
+    <section class="sec" id="tab-review"></section>
+    <section class="sec" id="tab-moves" hidden><div class="mlist" id="mlist"></div></section>
+    <section class="sec" id="tab-analysis" hidden><div id="alines"></div></section>
+    <div class="fig" id="graph" title="Evaluation graph: click to jump"><svg id="gsvg"></svg></div>
+    <div class="jump" id="jump" aria-label="Jump to moves by type"></div>
+    <div class="ctrls" id="ctrls"></div>
+  </aside>
+</main>
+<div class="foot">Engine: Stockfish 17.1 (GPLv3), runs on your device · Pieces: cburnett (CC BY-SA 3.0) · Not affiliated with chess.com</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
