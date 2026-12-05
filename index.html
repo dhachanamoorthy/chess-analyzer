@@ -3,14 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chess Game Review</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<title>Free Chess Game Review: Analyze chess.com Games with Stockfish + AI</title>
+<meta name="description" content="Free chess game review with no account. Paste a chess.com link or PGN: Stockfish finds every blunder, mistake and brilliant move, with accuracy and an AI coach.">
+<link rel="canonical" href="https://chess-analyzer.vercel.app/">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#262421">
-<meta name="description" content="Free chess game review: paste a chess.com game link or PGN. Stockfish grades every move, Claude explains the key moments.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chess Game Review">
+<meta property="og:title" content="Free Chess Game Review: find every blunder and brilliant move">
+<meta property="og:description" content="Paste a chess.com game link or PGN. Stockfish grades every move, shows accuracy and the eval graph, and an AI coach explains the key moments. Free, no account.">
+<meta property="og:url" content="https://chess-analyzer.vercel.app/">
+<meta property="og:image" content="https://chess-analyzer.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Chess board with move badges, an eval bar and accuracy scores">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Chess Game Review: find every blunder and brilliant move">
+<meta name="twitter:description" content="Paste a chess.com game link or PGN. Stockfish grades every move; an AI coach explains the key moments. Free, no account.">
+<meta name="twitter:image" content="https://chess-analyzer.vercel.app/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="alternate" type="text/plain" href="llms.txt" title="LLM-readable summary">
+<!-- Structured data: generated from the FAQ below by `npm run seo`. Do not edit by hand. -->
+<script type="application/ld+json" id="ld">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://chess-analyzer.vercel.app/#app","name":"Chess Game Review","url":"https://chess-analyzer.vercel.app/","description":"Free chess game review with no account. Paste a chess.com link or PGN: Stockfish finds every blunder, mistake and brilliant move, with accuracy and an AI coach.","applicationCategory":"GameApplication","applicationSubCategory":"Chess analysis","operatingSystem":"Any (runs in a web browser)","browserRequirements":"Requires JavaScript and WebAssembly","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Stockfish 17.1 chess engine running in the browser","Move classification: brilliant, great, best, excellent, good, book, inaccuracy, mistake, miss, blunder","Accuracy score for each player","Evaluation bar and evaluation graph","Jump to blunders, mistakes and brilliant moves","Import by chess.com game link or PGN","AI coach review by Claude (when opened inside Claude)"],"image":"https://chess-analyzer.vercel.app/og.png","screenshot":"https://chess-analyzer.vercel.app/og.png","license":"https://www.gnu.org/licenses/gpl-3.0.html","sameAs":["https://github.com/dhachanamoorthy/chess-analyzer"]},{"@type":"FAQPage","@id":"https://chess-analyzer.vercel.app/#faq","mainEntity":[{"@type":"Question","name":"Is this chess game review really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. It’s completely free, with no account, no sign-up and no limit on how many games you review. The chess engine runs on your own device, so there are no server costs to pass on. The code is open source under the GPL."}},{"@type":"Question","name":"How do I analyze my chess.com games for free?","acceptedAnswer":{"@type":"Answer","text":"Copy the game link from chess.com (Share → copy link) and paste it into this page. The game loads automatically and Stockfish analyzes every move. You can also paste a PGN (Share → PGN → Copy)."}},{"@type":"Question","name":"Which chess engine does it use, and how deep does it search?","acceptedAnswer":{"@type":"Answer","text":"It uses Stockfish 17.1 (the “lite” NNUE build) compiled to WebAssembly, running in your browser. You can choose Fast (depth 10), Standard (depth 13) or Deep (depth 16) analysis."}},{"@type":"Question","name":"Does it work with Lichess games or other PGN files?","acceptedAnswer":{"@type":"Answer","text":"Yes. Any standard PGN works, including Lichess exports and .pgn files you drop on the page. Pasting a game link is supported for chess.com games."}},{"@type":"Question","name":"Is my game data private?","acceptedAnswer":{"@type":"Answer","text":"Yes. Analysis happens on your device. A chess.com link is only used to fetch that game’s public PGN. Nothing is stored on a server: your last game and username are remembered only in your own browser."}},{"@type":"Question","name":"What does the AI chess coach do?","acceptedAnswer":{"@type":"Answer","text":"When you open this tool as an app inside Claude, Claude reads the engine’s results and writes a coach’s review: a summary, notes on the opening, middlegame and endgame, an explanation of each key moment, and practical take-aways. It uses your own Claude plan. On the website you get the full engine review."}},{"@type":"Question","name":"Can I use it on my phone?","acceptedAnswer":{"@type":"Answer","text":"Yes. The page works on phones and tablets. On Android you can add it to your home screen and share games to it directly from the chess.com app."}},{"@type":"Question","name":"Is this affiliated with chess.com?","acceptedAnswer":{"@type":"Answer","text":"No. It’s an independent, open-source project. It reads the public PGN of games you choose to review."}}]}]}</script>
 <link rel="stylesheet" href="lib/pieces.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
@@ -26,8 +45,8 @@
 
 <main id="importView" class="imp">
   <div class="card" id="dropCard">
-    <h1>Review your chess.com game with a coach</h1>
-    <p>Stockfish checks every move in your browser, then Claude explains the turning points, all on your own Claude plan.</p>
+    <h1>Free chess game review for your chess.com games</h1>
+    <p>Paste a game link or PGN. Stockfish checks every move in your browser and finds your blunders and brilliant moves, then an AI coach explains the turning points. No account needed.</p>
     <textarea id="pgn" spellcheck="false" placeholder="Paste a chess.com game link or a PGN…&#10;&#10;https://www.chess.com/game/live/123456789"></textarea>
     <div class="hint">In the chess.com app tap <b>Share</b> and copy the link, or on the web use <b>Share → PGN → Copy</b>. You can also drop a .pgn file here, or <label class="filelbl" for="file">choose a file</label>.<input type="file" id="file" accept=".pgn,.txt,text/plain" hidden></div>
     <div class="row">
@@ -40,6 +59,66 @@
     <button class="btn go big" id="goBtn">Analyze game</button>
     <div class="row" style="justify-content:center;margin-bottom:0"><button class="btn" id="sampleBtn">Try a sample game</button></div>
   </div>
+
+  <article class="about" id="about">
+    <section>
+      <h2>What this chess game review does</h2>
+      <p><strong>Chess Game Review is a free tool that analyzes a finished chess game move by move.</strong> Paste a chess.com game link or any PGN. The Stockfish 17.1 chess engine evaluates every position right in your browser, labels each move from <em>brilliant</em> to <em>blunder</em>, and shows each player’s accuracy, an evaluation graph and the best move you missed. There’s no account, no sign-up and no limit on games.</p>
+      <ul>
+        <li><strong>Move-by-move grades</strong> for both players: brilliant, great, best, excellent, good, book, inaccuracy, mistake, miss and blunder.</li>
+        <li><strong>Accuracy score</strong> for each side, an <strong>eval bar</strong> and a clickable <strong>evaluation graph</strong>.</li>
+        <li><strong>Jump straight to your blunders</strong> or brilliant moves, with best-move arrows and the engine’s line.</li>
+        <li><strong>AI coach</strong>: when you open the tool inside Claude, Claude writes a plain-language review of the key moments, with take-aways.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>How to review a chess.com game</h2>
+      <ol>
+        <li>Open a finished game in the chess.com app or website and tap <strong>Share</strong>, then copy the link. (Or choose <strong>Share → PGN → Copy</strong> for the PGN.)</li>
+        <li>Paste the link or PGN in the box above. The analysis starts by itself.</li>
+        <li>Choose <strong>You played</strong> (White or Black), then press <strong>Start Review</strong> to step through the key moments, or tap a <strong>Blunder</strong> or <strong>Brilliant</strong> chip to jump straight to those moves.</li>
+      </ol>
+      <p>On Android you can install the tool (Chrome menu → <em>Add to Home screen</em>) and then share games straight from the chess.com app: Share → Game Review.</p>
+    </section>
+
+    <section>
+      <h2>Move classifications explained</h2>
+      <p>Each move is graded by how much it lowers the mover’s <strong>winning chances</strong> (0–100%) compared with the engine’s best move.</p>
+      <div class="scroll"><table class="defs">
+        <thead><tr><th>Label</th><th>Meaning</th><th>Rule used</th></tr></thead>
+        <tbody>
+          <tr><td>Brilliant (!!)</td><td>A strong move that sacrifices material</td><td>Best-quality move that leaves a piece where a cheaper piece can take it (or undefended), and you stay at 45%+ winning chances</td></tr>
+          <tr><td>Great (!)</td><td>The only good move</td><td>The engine’s move, at least 12 points better than the second-best move</td></tr>
+          <tr><td>Best (★)</td><td>The engine’s top choice</td><td>Matches Stockfish, or loses under 0.6 points</td></tr>
+          <tr><td>Excellent</td><td>Almost as good as best</td><td>Loses under 2 points</td></tr>
+          <tr><td>Good (✓)</td><td>A solid move</td><td>Loses under 5 points</td></tr>
+          <tr><td>Book</td><td>Known opening theory</td><td>Opening moves (first 12 half-moves) that lose 3 points or less</td></tr>
+          <tr><td>Inaccuracy (?!)</td><td>A weaker move</td><td>Loses 5–10 points</td></tr>
+          <tr><td>Mistake (?)</td><td>A clear error</td><td>Loses 10–20 points</td></tr>
+          <tr><td>Miss (✕)</td><td>Didn’t punish the opponent’s error</td><td>Right after the opponent’s mistake or blunder, loses 8+ points of the chance</td></tr>
+          <tr><td>Blunder (??)</td><td>A serious error</td><td>Loses 20 points or more</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section>
+      <h2>How accuracy is calculated</h2>
+      <p>For every move, the drop in winning chances is turned into a 0–100 accuracy score with the open formula used by Lichess: <code>accuracy = 103.17 × e<sup>−0.0435 × drop</sup> − 3.17</code>. A player’s game accuracy is the average over their moves. Winning chances come from the engine evaluation: <code>50 + 50 × (2 / (1 + e<sup>−0.00368 × centipawns</sup>) − 1)</code>.</p>
+    </section>
+
+    <section>
+      <h2>Frequently asked questions</h2>
+      <details class="faq"><summary>Is this chess game review really free?</summary><div><p>Yes. It’s completely free, with no account, no sign-up and no limit on how many games you review. The chess engine runs on your own device, so there are no server costs to pass on. The code is open source under the GPL.</p></div></details>
+      <details class="faq"><summary>How do I analyze my chess.com games for free?</summary><div><p>Copy the game link from chess.com (Share → copy link) and paste it into this page. The game loads automatically and Stockfish analyzes every move. You can also paste a PGN (Share → PGN → Copy).</p></div></details>
+      <details class="faq"><summary>Which chess engine does it use, and how deep does it search?</summary><div><p>It uses Stockfish 17.1 (the “lite” NNUE build) compiled to WebAssembly, running in your browser. You can choose Fast (depth 10), Standard (depth 13) or Deep (depth 16) analysis.</p></div></details>
+      <details class="faq"><summary>Does it work with Lichess games or other PGN files?</summary><div><p>Yes. Any standard PGN works, including Lichess exports and .pgn files you drop on the page. Pasting a game link is supported for chess.com games.</p></div></details>
+      <details class="faq"><summary>Is my game data private?</summary><div><p>Yes. Analysis happens on your device. A chess.com link is only used to fetch that game’s public PGN. Nothing is stored on a server: your last game and username are remembered only in your own browser.</p></div></details>
+      <details class="faq"><summary>What does the AI chess coach do?</summary><div><p>When you open this tool as an app inside Claude, Claude reads the engine’s results and writes a coach’s review: a summary, notes on the opening, middlegame and endgame, an explanation of each key moment, and practical take-aways. It uses your own Claude plan. On the website you get the full engine review.</p></div></details>
+      <details class="faq"><summary>Can I use it on my phone?</summary><div><p>Yes. The page works on phones and tablets. On Android you can add it to your home screen and share games to it directly from the chess.com app.</p></div></details>
+      <details class="faq"><summary>Is this affiliated with chess.com?</summary><div><p>No. It’s an independent, open-source project. It reads the public PGN of games you choose to review.</p></div></details>
+    </section>
+  </article>
 </main>
 
 <main id="reviewView" class="stage" hidden>
@@ -62,6 +141,7 @@
 </main>
 <div class="foot">Engine: Stockfish 17.1 (GPLv3), runs on your device · Pieces: cburnett (CC BY-SA 3.0) · Not affiliated with chess.com · <a href="https://github.com/dhachanamoorthy/chess-analyzer" target="_blank" rel="noopener noreferrer">Source on GitHub</a></div>
 
+<noscript><p class="foot">This chess game review needs JavaScript to run the Stockfish engine.</p></noscript>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

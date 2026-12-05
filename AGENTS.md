@@ -32,6 +32,10 @@ There is **no bundler, no framework and no runtime npm dependencies**. The brows
 | `tests/analysis.test.mjs` | Unit tests for `analysis.js` and `coach.js` (Node's built-in test runner) | |
 | `tests/chesscom.test.mjs` | Link parsing and the lookup, with chess.com mocked | |
 | `tests/e2e.mjs` | Headless Chromium: sample-game analysis on the real engine, plus the share-link flow (API mocked) | |
+| `scripts/seo.mjs` | SEO build: JSON-LD from the FAQ, site-URL stamping, sitemap date (`npm run seo`; the Vercel build) | |
+| `scripts/og-image.mjs` | Renders `og.png`, the 1200×630 share image (`npm run og`) | |
+| `robots.txt`, `sitemap.xml`, `llms.txt`, `og.png` | Search and AI-search files served at the site root | |
+| `tests/seo.test.mjs` | Guards for meta tags, JSON-LD/FAQ sync, robots, sitemap and llms.txt | |
 | `scripts/serve.mjs` | Zero-dependency dev server: static files (`.wasm` as `application/wasm`) plus `api/*.js` handlers, run the way Vercel runs them | |
 
 ## Commands
@@ -98,9 +102,18 @@ Classification uses the drop in the mover's win chance, `win(cp)` (the Lichess f
 6. **The look is our own.** It may feel like a familiar game-review screen, but don't copy chess.com's logo, name styling, piece set, badge artwork or coach character. The footer states that the project is not affiliated with chess.com. Keep that.
 7. **Licensing.** The project is GPL-3.0-or-later because it ships Stockfish. Keep `LICENSE`, `THIRD_PARTY_NOTICES.md` and the attribution in the footer.
 
+## SEO content (keep it true)
+
+- The guide, classification table and FAQ in `index.html` (`<article class="about">`) are what search engines and AI assistants read and quote.
+  - If you change a threshold in `js/analysis.js`, update the table, the FAQ and `llms.txt` to match.
+  - If you change the engine version or depths, update them too.
+- **JSON-LD:** never edit the `<script id="ld">` block by hand. Run `npm run seo`, which rebuilds it from the visible FAQ. `tests/seo.test.mjs` fails when they disagree.
+- **Absolute URLs:** canonical, Open Graph, `robots.txt`, `sitemap.xml` and `llms.txt` all use one site URL. Change it only with `SITE_URL=… npm run seo`. The Vercel build does this from `VERCEL_PROJECT_PRODUCTION_URL`.
+- **No cloaking:** content shown to crawlers must stay visible to users too, on the landing screen below the import card.
+
 ## Two deploy targets, one codebase
 
-- **Vercel**: static files plus `api/game.js`. See `vercel.json`: there's no build, and the output directory is the repo root (`.vercelignore` drops tests and scripts; `package.json` must stay deployed for `"type": "module"`). Link import and the share target work here. The coach panel shows "Open this page in Claude…".
+- **Vercel**: static files plus `api/game.js`. See `vercel.json`: the build command `npm run build` only runs `scripts/seo.mjs` to stamp the domain, and the output directory is the repo root (`.vercelignore` drops tests; `scripts/` and `package.json` must stay deployed). Link import and the share target work here. The coach panel shows "Open this page in Claude…".
 - **Claude artifact**:
   - Publish `index.html`, `css/`, `js/`, `engine/` and `lib/` as files of one artifact.
   - Declare the capabilities `{ "sample": {}, "desktop": {} }`.

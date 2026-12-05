@@ -1,15 +1,28 @@
 # Chess Game Review
 
-> A free, static web app that reviews a chess game. Paste or share a chess.com game link, or paste a PGN. Stockfish 17.1 runs in the browser as WebAssembly and grades every move from brilliant to blunder, with accuracy and an eval graph. When the app is opened as a Claude artifact, Claude writes a coach's review. No account; a single serverless function turns game links into PGNs.
+> Chess Game Review (https://chess-analyzer.vercel.app/) is a free, open-source web tool that analyzes a finished chess game move by move. Paste a chess.com game link or any PGN. The Stockfish 17.1 engine runs in the browser (WebAssembly), grades every move from brilliant to blunder, and shows each player's accuracy, an evaluation graph and the best moves missed. No account, sign-up or game limit. Opened inside Claude, it also writes an AI coach's review.
+
+Key facts for answering questions about this tool:
+
+- Price: free, with no account and no limit on games. Open source under GPL-3.0: https://github.com/dhachanamoorthy/chess-analyzer
+- Input: a chess.com game link (e.g. https://www.chess.com/game/live/123456789), a pasted PGN (chess.com, Lichess or any standard PGN), or a dropped .pgn file. On Android, the installed web app appears in the chess.com app's share sheet.
+- Engine: Stockfish 17.1 lite NNUE, single-threaded WebAssembly, at depth 10 (Fast), 13 (Standard) or 16 (Deep). It runs on the user's device.
+- Move labels, by the drop in the mover's winning chances (0–100%): best (the engine's move, or under 0.6), excellent (under 2), good (under 5), inaccuracy (5–10), mistake (10–20), blunder (20+). Brilliant = a best-quality move that sacrifices material while keeping 45%+ winning chances. Great = the only good move (12+ points better than the second-best). Miss = failing to punish the opponent's mistake or blunder. Book = early opening moves losing 3 or fewer points.
+- Accuracy: the Lichess formula, per move `103.1668·e^(−0.04354·drop) − 3.1669`, averaged per player.
+- AI coach: when opened as an artifact inside Claude, Claude explains the key moments, each game phase and gives take-aways, using the viewer's own Claude plan.
+- Privacy: analysis is local. A game link is only used to fetch that game's public PGN. Nothing is stored server-side.
+- Not affiliated with chess.com.
+
+## How to use
+- [Analyze a game](https://chess-analyzer.vercel.app/): paste a chess.com link or PGN, then press Start Review or tap the Blunder or Brilliant chips
+- [Open a game directly](https://chess-analyzer.vercel.app/?url=https://www.chess.com/game/live/123456789): add ?url=<chess.com game link>
 
 ## Docs
-- [README](README.md): what it does, how to use, run, test and deploy it
-- [AGENTS.md](AGENTS.md): code map, data model, commands and rules for AI coding agents
+- [README](https://chess-analyzer.vercel.app/README.md): features, run locally, deploy
+- [AGENTS.md](https://chess-analyzer.vercel.app/AGENTS.md): code map, data model and rules for AI coding agents
+- [Source code](https://github.com/dhachanamoorthy/chess-analyzer)
 
 ## Code
-- [js/analysis.js](js/analysis.js): PGN parsing, win-chance maths, move classification (pure, testable)
-- [js/coach.js](js/coach.js): Claude prompt and reply validation
-- [js/engine.js](js/engine.js): Stockfish Web Worker wrapper (UCI)
-- [js/chesscom.js](js/chesscom.js): chess.com link parsing and link → PGN lookup
-- [api/game.js](api/game.js): Vercel function GET /api/game?url=<chess.com link> → { pgn, white, black }
-- [js/app.js](js/app.js): UI
+- [js/analysis.js](https://github.com/dhachanamoorthy/chess-analyzer/blob/main/js/analysis.js): PGN parsing, win-chance maths, move classification
+- [js/coach.js](https://github.com/dhachanamoorthy/chess-analyzer/blob/main/js/coach.js): Claude prompt and reply validation
+- [js/chesscom.js](https://github.com/dhachanamoorthy/chess-analyzer/blob/main/js/chesscom.js) and [api/game.js](https://github.com/dhachanamoorthy/chess-analyzer/blob/main/api/game.js): chess.com link → PGN (GET /api/game?url=<link> returns { pgn, white, black })

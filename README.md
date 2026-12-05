@@ -63,6 +63,22 @@ Or use the CLI: `npx vercel --prod`.
 1. Publish `index.html`, `css/`, `js/`, `engine/` and `lib/` as one multi-file artifact.
 2. Declare the capabilities `{ "sample": {}, "desktop": {} }`. In Claude Code with the artifacts connector, ask: *"publish this repo as an artifact with sample and desktop capabilities"*.
 
+## SEO and AI search
+
+- **Search engines:**
+  - keyword-focused title and description;
+  - canonical URL;
+  - Open Graph and Twitter cards with `og.png`;
+  - `sitemap.xml`;
+  - JSON-LD (`WebApplication` + `FAQPage`) generated from the visible FAQ.
+- **AI assistants** (ChatGPT, Claude, Perplexity, Google AI Overviews):
+  - the guide, move-classification table and FAQ are plain HTML, readable without JavaScript;
+  - `robots.txt` explicitly allows the AI crawlers;
+  - `llms.txt` gives a fact-dense summary with absolute links.
+- **Domain:** absolute URLs default to `https://chess-analyzer.vercel.app`. On Vercel, the build (`npm run build`) swaps in your production domain automatically (`VERCEL_PROJECT_PRODUCTION_URL`), or set `SITE_URL` to use a custom domain. To make the change permanent in the repo, run `SITE_URL=https://your.domain npm run seo` and commit the result.
+- **After editing the FAQ or description:** run `npm run seo` to regenerate the JSON-LD (a test fails if you forget). Run `npm run og` to re-render the share image.
+- **After the first deploy:** submit `https://<domain>/sitemap.xml` in [Google Search Console](https://search.google.com/search-console) and [Bing Webmaster Tools](https://www.bing.com/webmasters). Bing's index also feeds ChatGPT search and Copilot.
+
 ## How it works
 
 ```
