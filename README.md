@@ -15,7 +15,7 @@ Free, private game review for your chess.com games. **Stockfish** finds the mist
 1. In the chess.com app or website, open a finished game, tap **Share** and copy the link.
 2. Paste the link into the app. The analysis starts by itself. (A PGN works too: **Share → PGN → Copy**.)
 3. Set **You played** in the Review tab. Your username is remembered, so next time your side is picked automatically.
-4. Step through with ← →, or click **Start Review** to jump between the key moments.
+4. Step through with ← → (on a phone: swipe the board, or use the controls pinned to the bottom of the screen), or click **Start Review** to jump between the key moments.
 
 **Share straight from the chess.com app (Android):** open the Vercel site in Chrome and choose **Install app** / **Add to Home screen**. "Game Review" then appears in the share sheet: Share → Game Review. iOS doesn't let web apps receive shares, so on iPhone copy the link and paste it.
 
