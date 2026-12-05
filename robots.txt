@@ -19,4 +19,4 @@ User-agent: CCBot
 Allow: /
 Disallow: /api/
 
-Sitemap: https://chess-analyzer.vercel.app/sitemap.xml
+Sitemap: https://mychess-analyzer.vercel.app/sitemap.xml
