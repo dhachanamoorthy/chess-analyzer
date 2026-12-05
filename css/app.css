@@ -138,6 +138,7 @@ textarea:focus{outline:none;border-color:var(--green)}
 .ctrls .btn.go{font-size:16px;flex:0 0 auto;padding:8px 14px;white-space:nowrap}
 .empty{color:var(--muted);font-size:14px;padding:6px 0}
 .foot{font-size:12px;color:var(--muted);text-align:center;padding:10px 16px 18px}
+.foot a{color:var(--ink);font-weight:700}
 @media(max-width:900px){
   .stage{--bs:min(calc(100vw - 20px),600px);display:flex;flex-direction:column;align-items:center}
   .evalbar{width:var(--bs);height:12px;margin:0;order:-1}
