@@ -2,6 +2,7 @@
 //   npm run seo                  regenerate structured data (JSON-LD) and the sitemap date
 //   npm run seo -- --check       exit 1 if index.html's JSON-LD is out of date (used by tests)
 //   SITE_URL=https://example.com npm run seo   move every absolute URL to a new domain
+//   GA_MEASUREMENT_ID=G-XXXXXXX npm run seo    turn on Google Analytics (fills <meta name="ga-id">; see js/analytics.js)
 // On Vercel this runs as the build command. The domain comes from SITE_URL, or else
 // VERCEL_PROJECT_PRODUCTION_URL (set by Vercel automatically), or else stays as it is.
 //
@@ -63,6 +64,12 @@ export function buildJsonLd(html, site){
   };
 }
 
+/** Put a GA4 measurement ID into <meta name="ga-id">. Anything that isn't a G-… ID is refused. */
+export function stampGaId(html, id){
+  if (!/^G-[A-Z0-9]{4,}$/.test(id)) throw new Error(`GA_MEASUREMENT_ID should look like G-XXXXXXXXXX, got "${id}"`);
+  return html.replace(/<meta name="ga-id" content="[^"]*">/, `<meta name="ga-id" content="${id}">`);
+}
+
 const ldTag = obj => `<script type="application/ld+json" id="ld">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
 const LD_RE = /<script type="application\/ld\+json" id="ld">[\s\S]*?<\/script>/;
 
@@ -83,6 +90,7 @@ export async function run({ check = false } = {}){
     let text = await readFile(ROOT + f, 'utf8');
     if (site !== current) text = text.split(current).join(site);
     if (f === 'index.html') text = text.replace(LD_RE, want);
+    if (f === 'index.html' && process.env.GA_MEASUREMENT_ID) text = stampGaId(text, process.env.GA_MEASUREMENT_ID.trim());
     if (f === 'sitemap.xml') text = text.replace(/<lastmod>[^<]*<\/lastmod>/, `<lastmod>${new Date().toISOString().slice(0, 10)}</lastmod>`);
     await writeFile(ROOT + f, text);
   }

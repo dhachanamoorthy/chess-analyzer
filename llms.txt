@@ -10,7 +10,7 @@ Key facts for answering questions about this tool:
 - Move labels, by the drop in the mover's winning chances (0–100%): best (the engine's move, or under 0.6), excellent (under 2), good (under 5), inaccuracy (5–10), mistake (10–20), blunder (20+). Brilliant = a best-quality move that sacrifices material while keeping 45%+ winning chances. Great = the only good move (12+ points better than the second-best). Miss = failing to punish the opponent's mistake or blunder. Book = early opening moves losing 3 or fewer points.
 - Accuracy: the Lichess formula, per move `103.1668·e^(−0.04354·drop) − 3.1669`, averaged per player.
 - AI coach: when opened as an artifact inside Claude, Claude explains the key moments, each game phase and gives take-aways, using the viewer's own Claude plan.
-- Privacy: analysis is local. A game link is only used to fetch that game's public PGN. Nothing is stored server-side.
+- Privacy: analysis is local. A game link is only used to fetch that game's public PGN. Nothing is stored server-side. The website counts visits anonymously with Google Analytics (no game data; visitors in Europe opt in).
 - Not affiliated with chess.com.
 
 ## How to use

@@ -23,8 +23,8 @@ export function installMode(env){
 
 const SHARE_ICON = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" style="vertical-align:-2px"><path fill="currentColor" d="M8 1 4.8 4.2l.9.9L7.4 3.4V10h1.2V3.4l1.7 1.7.9-.9zM3 7h2v1.2H4.2v5.6h7.6V8.2H11V7h2v8H3z"/></svg>';
 
-/** Wire up the install bar and the header Install button. `store` is app.js's safe localStorage wrapper. */
-export function setupInstall(store){
+/** Wire up the install bar and the header Install button. `store` is app.js's safe localStorage wrapper; `track` logs analytics events. */
+export function setupInstall(store, track = () => {}){
   const $ = s => document.querySelector(s);
   const bar = $('#installBar'), text = $('#installText'), go = $('#installGo'), later = $('#installLater'), hdr = $('#installBtn');
   let deferred = null, shown = false;
@@ -45,6 +45,7 @@ export function setupInstall(store){
     const d = deferred; deferred = null; hide(); hdr.hidden = true;
     d.prompt();
     const { outcome } = await d.userChoice;
+    track('install_prompt', { outcome });
     if (outcome !== 'accepted') snooze();
   }
 
@@ -54,10 +55,10 @@ export function setupInstall(store){
     const v = env();
     if (!v.standalone && !v.inFrame) { hdr.hidden = false; hdr.textContent = 'Install'; hdr.onclick = install; }
   });
-  addEventListener('appinstalled', () => { deferred = null; hide(); hdr.hidden = true; });
+  addEventListener('appinstalled', () => { track('app_installed'); deferred = null; hide(); hdr.hidden = true; });
 
   go.addEventListener('click', install);
-  later.addEventListener('click', () => { hide(); snooze(); });
+  later.addEventListener('click', () => { hide(); snooze(); track('install_bar', { action: 'later' }); });
 
   return {
     /** Show the bar if this browser can install and the user hasn't said "Not now" recently. */
@@ -76,6 +77,7 @@ export function setupInstall(store){
         go.hidden = true; later.textContent = 'Got it';
       }
       bar.hidden = false;
+      track('install_bar', { action: 'shown', mode });
     },
   };
 }
