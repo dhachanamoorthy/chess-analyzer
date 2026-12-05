@@ -7,6 +7,7 @@ import { ORDER, BAD, KEY, VAL, win, evLabel, parsePgn, terminalEval, backfill, c
 import { buildPrompt, normalizeCoach, extractJson } from './coach.js';
 import { parseGameLink } from './chesscom.js';
 import { setupInstall } from './install.js';
+import { setupAnalytics } from './analytics.js';
 {
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -29,7 +30,8 @@ const badge = (k, extra='') => `<span class="bdg ${k} ${extra}" style="backgroun
 const S = { side: store.get('cr-side') || 'w', depth: +(store.get('cr-depth') || 13), cur: 0, flip: false, tab: 'review',
   moves: [], fens: [], ev: [], lines: [], cls: [], acc: [], clk: [], headers: {}, done: false, coach: null, coachState: 'idle', review: null, aCache: {} };
 let eng = null, sample = null, runId = 0;
-const installer = setupInstall(store);
+const track = setupAnalytics(store); // anonymous usage events; a no-op without consent, in Claude, or on localhost
+const installer = setupInstall(store, track);
 
 /* ---------- import view ---------- */
 const seg = (id, key, cb) => { const box = $(id); const sync = () => box.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v == S[key]));
@@ -43,7 +45,7 @@ const card = $('#dropCard');
 addEventListener('dragover', e => { e.preventDefault(); card.classList.add('drag'); });
 addEventListener('dragleave', e => { if (!e.relatedTarget) card.classList.remove('drag'); });
 addEventListener('drop', e => { e.preventDefault(); card.classList.remove('drag'); readFile(e.dataTransfer.files[0]); if (!$('#reviewView').hidden) {} });
-$('#sampleBtn').addEventListener('click', () => { $('#pgn').value = SAMPLE; S.side = 'w'; $('#sideSeg [data-v=w]').click(); start(SAMPLE); });
+$('#sampleBtn').addEventListener('click', () => { $('#pgn').value = SAMPLE; S.side = 'w'; $('#sideSeg [data-v=w]').click(); start(SAMPLE, 'sample'); });
 $('#goBtn').addEventListener('click', () => submit($('#pgn').value));
 // A pasted link starts right away: no need to press the button.
 $('#pgn').addEventListener('paste', e => { const t = e.clipboardData?.getData('text') || ''; if (isLinkOnly(t)) { e.preventDefault(); $('#pgn').value = t.trim(); submit(t); } });
@@ -51,20 +53,20 @@ $('#pgn').addEventListener('paste', e => { const t = e.clipboardData?.getData('t
 /* ---------- chess.com links ---------- */
 // A link (not a PGN that merely mentions chess.com in its headers).
 const isLinkOnly = t => !!parseGameLink(t) && !/^\s*\[|\b1\.\s*[a-hNBRQKO]/.test(t);
-async function submit(text){
-  if (!isLinkOnly(text)) return start(text);
+async function submit(text, via = 'link'){
+  if (!isLinkOnly(text)) return start(text, 'pgn');
   const btn = $('#goBtn'); btn.disabled = true; btn.textContent = 'Fetching game from chess.com…'; showErr('');
   try {
     const r = await fetch('api/game?url=' + encodeURIComponent(text.trim()));
     const data = await r.json().catch(() => null);
     if (!data) throw new Error('Game links can’t be opened here. Paste the PGN instead (on chess.com: Share → PGN → Copy).');
-    if (!r.ok || !data.pgn) throw new Error(data.error || 'Couldn’t fetch that game.');
+    if (!r.ok || !data.pgn) { track('link_error', { status: r.status }); throw new Error(data.error || 'Couldn’t fetch that game.'); }
     // Remembered username → pick the side automatically.
     const me = (store.get('cr-user') || '').toLowerCase();
     const side = me && data.black?.toLowerCase() === me ? 'b' : me && data.white?.toLowerCase() === me ? 'w' : null;
     if (side) $(`#sideSeg [data-v=${side}]`).click();
     $('#pgn').value = data.pgn;
-    start(data.pgn);
+    start(data.pgn, via);
   } catch (e) {
     showErr(e instanceof TypeError ? 'Game links can’t be opened here. Paste the PGN instead (on chess.com: Share → PGN → Copy).' : e.message);
   } finally { btn.disabled = false; btn.textContent = 'Analyze game'; }
@@ -72,12 +74,13 @@ async function submit(text){
 // Shared into the installed app (Android share sheet) or opened as ?url=<link>.
 {
   const q = new URLSearchParams(location.search), shared = [q.get('url'), q.get('text'), q.get('title')].find(v => v && parseGameLink(v));
-  if (shared) { history.replaceState(null, '', location.pathname); $('#pgn').value = shared; submit(shared); }
+  if (shared) { history.replaceState(null, '', location.pathname); $('#pgn').value = shared; submit(shared, 'share'); }
 }
 $('#newBtn').addEventListener('click', () => { runId++; document.body.classList.remove('reviewing'); $('#reviewView').hidden = true; $('#importView').hidden = false; $('#newBtn').hidden = true; setProg(0, ''); });
 
-async function start(text){
-  let g; try { g = parsePgn(text); } catch (e) { showErr(e.message); return; }
+async function start(text, via = 'pgn'){
+  let g; try { g = parsePgn(text); } catch (e) { showErr(e.message); track('pgn_error'); return; }
+  track('game_import', { method: via, depth: S.depth });
   showErr(''); store.set('cr-pgn', text.length < 200000 ? text : '');
   const id = ++runId;
   Object.assign(S, g, { cur: 0, flip: S.side === 'b', ev: [], lines: [], cls: [], acc: [], done: false, coach: null, coachState: 'idle', review: null, aCache: {} });
@@ -86,7 +89,7 @@ async function start(text){
   buildSquares(); render(false); renderReviewTab();
   setProg(0.02, 'Loading engine…');
   try { if (!eng) { eng = new Engine(); await eng.init(); } }
-  catch { eng = null; setProg(0, ''); bubbleMsg('The engine couldn’t start in this browser, so only the moves are shown.'); return; }
+  catch { eng = null; setProg(0, ''); track('engine_error'); bubbleMsg('The engine couldn’t start in this browser, so only the moves are shown.'); return; }
   const n = S.fens.length;
   for (let p = 0; p < n; p++) {
     if (id !== runId) return;
@@ -99,6 +102,7 @@ async function start(text){
   }
   backfill(S); classifyAll(S);
   S.done = true; setProg(0, '');
+  track('review_complete', { moves: S.moves.length, depth: S.depth, method: via });
   setTimeout(() => installer.offer(), 1500); // after the first finished review, people know what they'd be installing
   render(false); renderReviewTab();
 }
@@ -278,10 +282,11 @@ async function askCoach(){
     catch (e) { if (e && e.code) throw e; const r = await sample(buildPrompt(S, S.side), { modelTier: 'default' }); v = extractJson(r.text); }
     if (id !== runId) return;
     S.coach = normalizeCoach(v);
-    S.coachState = 'done';
+    S.coachState = 'done'; track('coach_review', { result: 'ok' });
   } catch (e) {
     if (id !== runId) return;
     S.coachState = e?.code === 'not_granted' ? 'denied' : e?.code === 'rate_limited' ? 'rate' : 'error';
+    track('coach_review', { result: S.coachState });
   }
   renderReviewTab(); drawBubble();
 }
@@ -353,7 +358,7 @@ function renderJump(){
     return `<button class="chip${on ? ' on' : ''}" data-k="${k}" style="--c:var(--${k})" title="Next ${CLS[k].l.toLowerCase()} move" aria-label="Next ${CLS[k].l.toLowerCase()} move, ${ps.length} in this game">${badge(k)}<span>${on ? `${at + 1}/${ps.length}` : ps.length}</span></button>`;
   }).join('');
 }
-$('#jump').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) jumpTo(b.dataset.k); });
+$('#jump').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { jumpTo(b.dataset.k); track('jump_click', { type: b.dataset.k }); } });
 
 function keyMoments(){ return S.cls.map((k, i) => KEY.has(k) ? i + 1 : 0).filter(Boolean); }
 function renderCtrls(){
@@ -373,6 +378,7 @@ function renderCtrls(){
   if (S.done) mk('Start Review', startReview, 'btn go');
 }
 function startReview(){
+  track('start_review');
   S.review = keyMoments();
   if (sample && S.coachState === 'idle') askCoach();
   if (!S.review.length) { S.review = null; bubbleMsg('No big swings in this game. A clean one!'); return; }

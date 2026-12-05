@@ -14,6 +14,7 @@ try {
   const errors = [];
   page.on('console', m => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', e => errors.push(e.message));
+  const google = []; page.on('request', r => /googletagmanager|google-analytics/.test(r.url()) && google.push(r.url()));
 
   await page.goto(`http://localhost:${PORT}/`);
   // Pretend to be a browser that can install the app (Chrome fires this event when the site is installable).
@@ -98,6 +99,36 @@ try {
   assert.equal(asked, 'Check out this game https://www.chess.com/game/live/188730765968');
   assert.equal(new URL(shared.url()).search, '', 'share params are cleared from the address bar');
   await shared.close();
+
+  assert.deepEqual(google, [], 'no analytics on localhost');
+  // Google Analytics: off on localhost (checked just above). Here the app is served
+  // as a pretend production site with an ID filled in, from a European time zone, with Google's script stubbed.
+  const ctx = await browser.newContext({ timezoneId: 'Europe/Berlin' });
+  const site = await ctx.newPage(); const gaLoads = [];
+  site.on('pageerror', e => errors.push(e.message));
+  await site.route('https://review.example/**', async route => {
+    const path = new URL(route.request().url()).pathname;
+    const res = await fetch(`http://localhost:${PORT}${path}`);
+    let body = Buffer.from(await res.arrayBuffer());
+    if (path === '/') body = body.toString().replace('<meta name="ga-id" content="">', '<meta name="ga-id" content="G-TEST12345">');
+    route.fulfill({ status: res.status, headers: { 'content-type': res.headers.get('content-type') || '' }, body });
+  });
+  await site.route('https://www.googletagmanager.com/**', route => { gaLoads.push(route.request().url()); route.fulfill({ body: '', contentType: 'text/javascript' }); });
+  await site.goto('https://review.example/');
+  await site.waitForSelector('#consentBar:not([hidden])');
+  assert.equal(gaLoads.length, 0, 'nothing sent to Google before consent');
+  await site.click('#consentYes');
+  assert.equal(await site.isVisible('#consentBar'), false);
+  await site.waitForFunction(() => window.dataLayer?.length > 0);
+  assert.match(gaLoads[0], /gtag\/js\?id=G-TEST12345/);
+  await site.click('#sampleBtn');
+  await site.waitForFunction(() => dataLayer.some(a => a[0] === 'event' && a[1] === 'game_import' && a[2].method === 'sample'));
+  await site.reload();
+  assert.equal(await site.isVisible('#consentBar'), false, 'choice remembered');
+  await site.click('#privacyBtn');
+  await site.click('#consentNo');
+  assert.equal(await site.evaluate(() => localStorage.getItem('cr-analytics')), 'denied');
+  await ctx.close();
 
   assert.deepEqual(errors, [], 'no console errors');
   console.log('e2e ok: accuracy', acc.join(' / '));

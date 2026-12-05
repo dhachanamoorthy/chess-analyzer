@@ -189,3 +189,6 @@ textarea:focus{outline:none;border-color:var(--green)}
   .board{touch-action:pan-y}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* analytics consent (Europe only) and the footer link that reopens it */
+.consentbar{background:var(--panel)}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--ink);font-weight:700;text-decoration:underline;cursor:pointer}

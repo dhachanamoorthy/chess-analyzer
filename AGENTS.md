@@ -25,6 +25,7 @@ There is **no bundler, no framework and no runtime npm dependencies**. The brows
 | `js/chesscom.js` | `parseGameLink` (browser and server); `fetchGamePgn` / `lookupGameInfo` (server; chess.com calls, `fetch` injectable) | no |
 | `api/game.js` | Vercel function `GET /api/game?url=…` → `{ pgn, url, white, black }` or `{ error }` (400/404/409/502) | n/a |
 | `js/install.js` | "Add to home screen" bar: `installMode()` (pure rule: when to offer) and `setupInstall()` (`beforeinstallprompt`, iOS hint, 21-day "Not now" snooze). Never shown in the Claude artifact or in the installed app | yes |
+| `js/analytics.js` | Google Analytics 4: `analyticsEnabled()` / `needsConsent()` (pure rules) and `setupAnalytics()`, which returns `track(name, params)`. Off unless `<meta name="ga-id">` is filled (the build does that from `GA_MEASUREMENT_ID`); never in the Claude artifact, on localhost or with Global Privacy Control. Visitors in a European time zone get a consent bar first | yes |
 | `manifest.webmanifest`, `icons/` | PWA manifest with `share_target` (Android share sheet → `/?text=…&url=…`) | n/a |
 | `js/sample-game.js` | The demo PGN (Morphy's Opera Game, 1858) | no |
 | `engine/` | Vendored Stockfish 17.1 lite single-threaded build (`stockfish.js` + `stockfish.wasm`). **Do not edit.** | |
@@ -37,6 +38,7 @@ There is **no bundler, no framework and no runtime npm dependencies**. The brows
 | `scripts/og-image.mjs` | Renders `og.png`, the 1200×630 share image (`npm run og`) | |
 | `robots.txt`, `sitemap.xml`, `llms.txt`, `og.png` | Search and AI-search files served at the site root | |
 | `tests/seo.test.mjs` | Guards for meta tags, JSON-LD/FAQ sync, robots, sitemap and llms.txt | |
+| `tests/analytics.test.mjs` | When analytics runs, who is asked first, and the build's ID stamping | |
 | `scripts/serve.mjs` | Zero-dependency dev server: static files (`.wasm` as `application/wasm`) plus `api/*.js` handlers, run the way Vercel runs them | |
 
 ## Commands
@@ -110,6 +112,7 @@ Classification uses the drop in the mover's win chance, `win(cp)` (the Lichess f
   - If you change the engine version or depths, update them too.
 - **JSON-LD:** never edit the `<script id="ld">` block by hand. Run `npm run seo`, which rebuilds it from the visible FAQ. `tests/seo.test.mjs` fails when they disagree.
 - **Absolute URLs:** canonical, Open Graph, `robots.txt`, `sitemap.xml` and `llms.txt` all use one site URL. Change it only with `SITE_URL=… npm run seo`. The Vercel build does this from `VERCEL_PROJECT_PRODUCTION_URL`.
+- **Analytics:** events go through `track()` in `js/app.js` and `js/install.js`. Send only counts and categories (method, class, depth, outcome): never PGNs, moves, usernames or links. Keep the privacy FAQ in `index.html` true when you add one.
 - **No cloaking:** content shown to crawlers must stay visible to users too, on the landing screen below the import card.
 
 ## Two deploy targets, one codebase

@@ -8,7 +8,7 @@ Free, private game review for your chess.com games. **Stockfish** finds the mist
 - **Jump straight to the moments that matter:** tap the Brilliant, Great, Miss, Blunder, Mistake or Inaccuracy chips (each tap goes to the next one), or tap a count in the summary table to see one side's moves of that type.
 - Best-move arrows, step-by-step **review mode** and the top 3 engine lines for any position.
 - A written review from Claude: summary, notes on opening, middlegame and endgame, an explanation of every key moment, and take-aways.
-- No account and no tracking. The engine runs in your browser as WebAssembly. The only server code is one small function that turns a game link into its PGN.
+- No account and no ads. Visits are counted anonymously with Google Analytics on the website only (visitors in Europe are asked first); games and usernames are never sent. The engine runs in your browser as WebAssembly. The only server code is one small function that turns a game link into its PGN.
 
 ## Use it
 
@@ -56,7 +56,8 @@ It's a static site with no build step, plus one serverless function (`api/game.j
 
 1. Import the GitHub repo in Vercel.
 2. Keep the defaults: framework "Other", with no build command and no output directory. `vercel.json` already sets these, plus the `.wasm` headers, caching and the function's timeout. It fits the free Hobby plan.
-3. Deploy.
+3. Optional: to count visits, create a Google Analytics 4 property (Admin → Data streams → Web) and add its measurement ID (`G-…`) as the environment variable `GA_MEASUREMENT_ID` in Vercel → Settings → Environment Variables. Without it, analytics stays off.
+4. Deploy.
 
 Or use the CLI: `npx vercel --prod`.
 
